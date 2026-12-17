@@ -1,0 +1,31 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.aws/
+.agents/
+.codex/
+*.pem
+*.key
+.github-upload.sh
+
+# Customer data, session keys and payment QR
+/Data/
+/Uploads/
+/Static/Img/WechatPayQr.png
+*.sqlite*
+*.db
+*.db-*
+
+# Development and runtime files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.log
+Logs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

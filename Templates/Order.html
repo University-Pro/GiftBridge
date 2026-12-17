@@ -1,0 +1,179 @@
+{% extends "Base.html" %}
+
+{% block title %}{{ t('order.title') }} · {{ site.name }}{% endblock %}
+{% block description %}{{ t('order.lead') }}{% endblock %}
+
+{% block content %}
+{% set chosen = form.get('product_id') or (selected.id | string) %}
+{% set qty = form.get('quantity') or '1' %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="{{ 'Breadcrumb' if lang == 'en' else '面包屑' }}">
+      <a href="{{ url_for('Index') }}">{{ t('nav.home') }}</a>
+      <span>/</span>
+      <span>{{ t('order.title') }}</span>
+    </nav>
+    <h1>{{ t('order.title') }}</h1>
+    <p class="page-lead">{{ t('order.lead') }}</p>
+
+    <ol class="checkout-steps" aria-label="{{ 'Checkout steps' if lang == 'en' else '下单步骤' }}">
+      <li class="is-active"><span>1</span>{{ t('order.step1') }}</li>
+      <li><span>2</span>{{ t('order.step2') }}</li>
+      <li><span>3</span>{{ t('order.step3') }}</li>
+      <li><span>4</span>{{ t('order.step4') }}</li>
+      <li><span>5</span>{{ t('order.step5') }}</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container order-layout">
+    <form class="order-form card" method="post" action="{{ url_for('CreateOrder') }}" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="hp-field" aria-hidden="true">
+        <label for="website">{{ 'Website' if lang == 'en' else '网站' }}</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <fieldset class="form-block">
+        <legend>
+          <span class="legend-num">01</span>
+          {{ t('order.block1') }}
+        </legend>
+        <div class="product-options" role="radiogroup" aria-label="{{ t('order.block1') }}">
+          {% for p in products %}
+          <label class="product-option{% if chosen | string == p.id | string %} is-selected{% endif %}">
+            <input type="radio" name="product_id" value="{{ p.id }}"
+                   data-name="{{ display(p.name) }}"
+                   data-duration="{{ display(p.duration) }}"
+                   data-price="{{ p.price_cents }}"
+                   data-subtitle="{{ display(p.subtitle) }}"
+                   {% if chosen | string == p.id | string %}checked{% endif %}>
+            <span class="po-check" aria-hidden="true"></span>
+            <span class="po-body">
+              <span class="po-name">{{ display(p.name) }}</span>
+              <span class="po-sub">{{ display(p.subtitle) }}</span>
+            </span>
+            <span class="po-price">{{ p.price_cents | money }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset class="form-block">
+        <legend>
+          <span class="legend-num">02</span>
+          {{ t('order.block2') }}
+        </legend>
+        <div class="qty-control">
+          <button type="button" class="qty-btn" data-qty="-1" aria-label="{{ 'Decrease quantity' if lang == 'en' else '减少数量' }}">−</button>
+          <input type="number" id="quantity" name="quantity" min="1" max="10" step="1"
+                 value="{{ qty }}" inputmode="numeric" aria-label="{{ 'Quantity' if lang == 'en' else '购买数量' }}">
+          <button type="button" class="qty-btn" data-qty="1" aria-label="{{ 'Increase quantity' if lang == 'en' else '增加数量' }}">+</button>
+          <span class="qty-hint">{{ t('order.qty_hint') }}</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-block">
+        <legend>
+          <span class="legend-num">03</span>
+          {{ t('order.block3') }}
+        </legend>
+        <p class="field-note">{{ t('order.email_note') }}</p>
+
+        <div class="field">
+          <label for="email">{{ t('order.email') }} <span class="req">{{ t('order.required') }}</span></label>
+          <input type="email" id="email" name="email" value="{{ form.get('email', '') }}"
+                 placeholder="you@example.com" maxlength="190" autocomplete="email" required>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="wechat">{{ t('order.qq') }}</label>
+            <input type="text" id="wechat" name="wechat" value="{{ form.get('wechat', '') }}"
+                   placeholder="{{ t('order.qq_ph') }}" maxlength="80" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="phone">{{ t('order.phone') }}</label>
+            <input type="tel" id="phone" name="phone" value="{{ form.get('phone', '') }}"
+                   placeholder="{{ t('order.phone_ph') }}" maxlength="40" autocomplete="tel">
+          </div>
+        </div>
+        <p class="field-note field-note--soft">{{ t('order.contact_hint') }}</p>
+
+        <div class="field">
+          <label for="note">{{ t('order.note_label') }} <span class="opt">{{ t('order.opt') }}</span></label>
+          <textarea id="note" name="note" rows="3" maxlength="500"
+                    placeholder="{{ t('order.note_ph') }}">{{ form.get('note', '') }}</textarea>
+        </div>
+      </fieldset>
+
+      <label class="agree-row">
+        <input type="checkbox" name="agree" {% if form.get('agree') %}checked{% endif %}>
+        <span>{{ t('order.agree') }}
+          <a href="{{ url_for('Terms') }}" target="_blank" rel="noopener">{{ t('common.terms') }}</a>
+          {{ t('order.and') }}
+          <a href="{{ url_for('Privacy') }}" target="_blank" rel="noopener">{{ t('common.privacy') }}</a>
+        </span>
+      </label>
+
+      <button class="btn btn-primary btn-lg btn-block" type="submit">
+        <span class="btn-label" data-label="{{ t('order.submit') }}" data-loading="{{ t('order.submitting') }}">{{ t('order.submit') }}</span>
+        <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M10.5 4.5 16 10l-5.5 5.5"/></svg>
+      </button>
+      <p class="form-footnote">{{ t('order.footnote') }}</p>
+    </form>
+
+    <aside class="order-summary">
+      <div class="card summary-card">
+        <h2>{{ t('order.summary') }}</h2>
+        <div class="summary-product">
+          <div class="summary-thumb" id="sumThumb" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="M2.5 9.5h19M6.5 14.5h4"/></svg>
+          </div>
+          <div>
+            <strong id="sumName">{{ display(selected.name) }}</strong>
+            <em id="sumSub">{{ display(selected.subtitle) }}</em>
+          </div>
+        </div>
+
+        <dl class="summary-lines">
+          <div><dt>{{ t('order.unit') }}</dt><dd id="sumUnit">{{ selected.price_cents | money }}</dd></div>
+          <div><dt>{{ t('order.qty') }}</dt><dd id="sumQty">{{ qty }}</dd></div>
+          <div class="summary-total"><dt>{{ t('order.total') }}</dt><dd id="sumTotal">{{ (selected.price_cents * (qty | int)) | money }}</dd></div>
+        </dl>
+
+        <div class="summary-divider"></div>
+
+        <ul class="summary-perks">
+          <li><span class="perk-icon">✓</span> {{ t('order.perk1') }}</li>
+          <li><span class="perk-icon">✓</span> {{ t('order.perk2') }}</li>
+          <li><span class="perk-icon">✓</span> {{ t('order.perk3') }}</li>
+        </ul>
+
+        <div class="summary-contact">
+          <span>{{ t('order.need_help') }}</span>
+          <button class="copy-inline" type="button" data-copy="{{ site.contact_qq_group }}" title="{{ t('common.copy') }}">
+            {{ t('common.qq_group') }} {{ site.contact_qq_group }}
+          </button>
+          <span class="contact-hint">{{ t('common.join_password') }} {{ site.contact_qq_group_password }}</span>
+        </div>
+      </div>
+
+      <div class="card secure-card">
+        <span class="secure-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.4 7 9.4 4.1-2 7-5.1 7-9.4V6l-7-2.8Z"/><path d="m8.8 12 2.2 2.2 4.2-4.6"/></svg>
+        </span>
+        <div>
+          <strong>{{ t('order.secure_t') }}</strong>
+          <p>{{ t('order.secure_d') }}</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='Js/Order.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,80 @@
+/* GiftBridge. Core tokens shared by the storefront and operations pages. */
+:root {
+  --background: oklch(0.984 0.004 95);
+  --foreground: oklch(0.205 0.005 60);
+  --primary: oklch(0.685 0.142 38);
+  --primary-foreground: oklch(0.99 0.005 95);
+  --card: oklch(0.945 0.008 92);
+  --popover: oklch(0.97 0.006 92);
+  --secondary: oklch(0.925 0.008 92);
+  --muted: oklch(0.94 0.007 92);
+  --muted-foreground: oklch(0.47 0.006 75);
+  --accent: oklch(0.92 0.009 92);
+  --border: oklch(0.895 0.008 92);
+  --sidebar: oklch(0.955 0.008 92);
+  /* Stronger clay for small text and filled actions. */
+  --action: #a74427;
+  --action-hover: #90391e;
+  --link: #953c21;
+  --success: #39592e;
+  --warning: #784d13;
+  --danger: #9b302e;
+  --info: #335877;
+  --control-border: #817e76;
+  --paper: #faf9f5;
+  --ink: #302e29;
+  --qr-paper: white;
+  --chart-1: var(--primary);
+  --chart-2: #788c5d;
+  --chart-3: #6a9bcc;
+  --chart-4: #b87890;
+  --chart-5: #678c81;
+  --font-body: "Lora Variable", Lora, "Source Serif 4", "Noto Serif SC Variable", "Noto Serif SC",
+    "Source Han Serif SC", "Songti SC", SimSun, "Noto Serif TC",
+    "Noto Serif JP", "Noto Serif KR", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-control: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --shadow-menu: 0 6px 20px rgb(30 24 18 / 12%);
+  --duration: 180ms;
+  --ease: ease-out;
+  --container: 1180px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.215 0.004 60);
+  --foreground: oklch(0.965 0.005 92);
+  --card: oklch(0.255 0.004 60);
+  --popover: oklch(0.275 0.004 60);
+  --primary: oklch(0.72 0.135 40);
+  --primary-foreground: oklch(0.18 0.005 60);
+  --secondary: oklch(0.305 0.004 60);
+  --muted: oklch(0.285 0.004 60);
+  --muted-foreground: oklch(0.76 0.006 75);
+  --accent: oklch(0.33 0.006 60);
+  --border: rgba(255,255,255,.10);
+  --sidebar: oklch(0.205 0.004 60);
+  --action: var(--primary);
+  --action-hover: #f5ae8e;
+  --link: #ffa987;
+  --success: #b1cd94;
+  --warning: #eaba79;
+  --danger: #ff9990;
+  --info: #9fc6ec;
+  --control-border: #89857c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration: 0s; }
+}

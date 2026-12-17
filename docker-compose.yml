@@ -1,0 +1,39 @@
+name: giftbridge
+
+services:
+  giftbridge:
+    build:
+      context: /Disk/Local/Docker/GiftBridge
+      dockerfile: Dockerfile
+    image: giftbridge:local
+    container_name: giftbridge
+    restart: unless-stopped
+    user: "${GB_UID:-1000}:${GB_GID:-1000}"
+    ports:
+      - "21130:8000"
+    networks:
+      - IPV6
+    volumes:
+      - type: bind
+        source: /Disk/Local/Docker/GiftBridge/.env
+        target: /app/.env
+        read_only: true
+        bind:
+          create_host_path: false
+      - /Disk/Local/Docker/GiftBridge/Data:/app/Data
+      - /Disk/Local/Docker/GiftBridge/Uploads:/app/Uploads
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  IPV6:
+    external: true

@@ -1,0 +1,146 @@
+{% macro display(value) -%}
+  {%- set key = 'display.' ~ value -%}
+  {{- t(key) if key in translations else value -}}
+{%- endmacro %}
+<!doctype html>
+<html lang="{{ lang_meta[lang].html }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <title>{% block title %}{{ site.name }} · {{ t('brand.tagline') }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.name }} · {{ t('brand.tagline') }}{% endblock %}">
+  <meta property="og:title" content="{{ site.name }} · {{ t('brand.tagline') }}">
+  <meta property="og:description" content="{{ t('products.desc') }}">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="zh-CN" href="{{ url_for('Index') }}">
+  <link rel="icon" href="{{ url_for('static', filename='Img/Favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='Css/Style.css') }}" as="style">
+  <script src="{{ url_for('static', filename='Js/Theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='Fonts/Fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='Css/Anthropic.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='Css/Style.css') }}">
+  <script src="{{ url_for('static', filename='Js/Main.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">{{ 'Skip to content' if lang == 'en' else '跳到主要内容' }}</a>
+
+  {% include "LogoDefs.svg" %}
+
+  <header class="site-nav" id="siteNav">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('Index') }}" aria-label="{{ site.name }}">
+        <span class="brand-mark">{% include "Logo.svg" %}</span>
+        <span class="brand-text">
+          <strong>{{ site.name }}</strong>
+          <em>{{ site.name_cn }}</em>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="{{ t('common.products') }}">
+        <a href="{{ url_for('Index') }}#products">{{ t('nav.products') }}</a>
+        <a href="{{ url_for('Index') }}#process">{{ t('nav.process') }}</a>
+        <a href="{{ url_for('Index') }}#compare">{{ t('nav.compare') }}</a>
+        <a href="{{ url_for('Guide') }}"{% if request.endpoint == 'Guide' %} aria-current="page"{% endif %}>{{ t('nav.guide') }}</a>
+        <a class="nav-compact" href="{{ url_for('Track') }}">{{ t('nav.track') }}</a>
+        <a class="nav-compact" href="{{ url_for('OrderPage') }}">{{ t('common.buy_now') }}</a>
+      </nav>
+
+      <div class="nav-actions">
+        {% include "_ThemePicker.html" %}
+        {% include "_LangSwitch.html" %}
+        <a class="btn btn-ghost nav-track" href="{{ url_for('Track') }}">{{ t('common.track_order') }}</a>
+        <a class="btn btn-primary btn-sm nav-cta" href="{{ url_for('OrderPage') }}">{{ t('common.buy_now') }}</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="{{ t('common.menu') }}">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="nav-progress" id="navProgress" aria-hidden="true"></div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="toast-stack" id="toastStack" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="toast toast--{{ category if category in ['success','error','info'] else 'info' }}">
+            <span class="toast-dot" aria-hidden="true"></span>
+            <span class="toast-text">{{ display(message) }}</span>
+            <button class="toast-close" type="button" aria-label="{{ t('common.close') }}">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="{{ url_for('Index') }}">
+          <span class="brand-mark">{% include "Logo.svg" %}</span>
+          <span class="brand-text"><strong>{{ site.name }}</strong><em>{{ site.name_cn }}</em></span>
+        </a>
+        <p>{{ t('brand.tagline') }}</p>
+        <div class="footer-badges">
+          <span>{{ t('footer.badge1') }}</span>
+          <span>{{ t('footer.badge2') }}</span>
+          <span>{{ t('footer.badge3') }}</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>{{ t('footer.shop') }}</h4>
+        <a href="{{ url_for('OrderPage') }}">Google Play</a>
+        <a href="{{ url_for('OrderPage') }}?product=apple-gift-card-3000">Apple Gift Card</a>
+        <a href="{{ url_for('Index') }}#process">{{ t('nav.process') }}</a>
+        <a href="{{ url_for('Track') }}">{{ t('nav.track') }}</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>{{ t('footer.support') }}</h4>
+        <a href="{{ url_for('Guide') }}">{{ t('common.guide') }}</a>
+        <a href="{{ url_for('Index') }}#faq">{{ t('common.faq') }}</a>
+        <a href="{{ url_for('Terms') }}">{{ t('common.terms') }}</a>
+        <a href="{{ url_for('Privacy') }}">{{ t('common.privacy') }}</a>
+        <a href="mailto:{{ site.contact_email }}">{{ t('footer.contact_email') }}</a>
+      </div>
+
+      <div class="footer-col footer-contact">
+        <h4>{{ t('footer.contact_title') }}</h4>
+        <div class="contact-line">
+          <span class="contact-label">{{ t('common.email') }}</span>
+          <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
+        </div>
+        {% if site.contact_qq_group %}
+        <div class="contact-line contact-line--group">
+          <span class="contact-label">{{ t('common.qq_group') }}</span>
+          <button class="copy-inline" type="button" data-copy="{{ site.contact_qq_group }}" title="{{ t('common.copy') }}">
+            {{ site.contact_qq_group }}
+          </button>
+          <span class="contact-hint">{{ t('common.join_password') }} {{ site.contact_qq_group_password }}</span>
+        </div>
+        {% endif %}
+        {% if site.contact_wechat %}
+        <div class="contact-line">
+          <span class="contact-label">{{ t('common.contact') }}</span>
+          <button class="copy-inline" type="button" data-copy="{{ site.contact_wechat }}">{{ site.contact_wechat }}</button>
+        </div>
+        {% endif %}
+        <p class="contact-hours">{{ display(site.service_hours) }}</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© {{ current_year }} {{ site.name }} · {{ site.name_cn }}. {{ t('common.footer_rights') }}.{% if site.icp %} <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{{ site.icp }}</a>{% endif %}</p>
+      <p class="footer-disclaimer">{{ t('common.footer_disclaimer') }}</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

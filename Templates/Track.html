@@ -1,0 +1,285 @@
+{% extends "Base.html" %}
+
+{% block title %}{% if order %}{{ order.order_no }} · {% endif %}{{ t('track.title') }} · {{ site.name }}{% endblock %}
+{% block description %}{{ t('track.lead') }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="{{ 'Breadcrumb' if lang == 'en' else '面包屑' }}">
+      <a href="{{ url_for('Index') }}">{{ t('nav.home') }}</a>
+      <span>/</span>
+      <span>{{ t('nav.track') }}</span>
+    </nav>
+    <span class="kicker">{{ t('track.kicker') }}</span>
+    <h1>{{ t('track.title') }}</h1>
+    <p class="page-lead">{{ t('track.lead') }}</p>
+
+    <form class="track-form" method="post" action="{{ url_for('Track') }}" autocomplete="off">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="track-input-wrap">
+        <svg class="track-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+        <input type="text" name="order_no" value="{{ search_value or '' }}" placeholder="GB261210AB3K9X"
+               maxlength="20" spellcheck="false" autocapitalize="characters" aria-label="{{ 'Order number' if lang == 'en' else '订单号' }}" required>
+        <button class="btn btn-primary" type="submit">{{ t('track.search') }}</button>
+      </div>
+      <p class="track-help">{{ t('track.help') }}</p>
+    </form>
+  </div>
+</section>
+
+{% if order %}
+<section class="section section--tight">
+  <div class="container track-result">
+    <div class="track-head">
+      <div>
+        <span class="track-label">{{ t('track.order_no') }}</span>
+        <h2 class="mono">{{ order.order_no }}</h2>
+      </div>
+      <div class="track-head-actions">
+        <span class="status-pill status-pill--{{ status_meta[order.status].tone }}">
+          <span class="status-dot"></span>{{ display(status_meta[order.status].label) }}
+        </span>
+        <button class="copy-btn copy-btn--ghost" type="button" data-copy="{{ order.order_no }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+          {{ t('track.copy_no') }}
+        </button>
+      </div>
+    </div>
+
+    {% if order.status == 'cancelled' %}
+    <div class="notice notice--danger">
+      <strong>{{ t('track.cancelled') }}</strong>
+      {{ t('track.cancelled2', group=site.contact_qq_group) }}
+    </div>
+    {% else %}
+    <div class="status-banner status-banner--{{ status_meta[order.status].tone }}">
+      <div class="status-banner-icon" aria-hidden="true">
+        {% if order.status == 'pending' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.5V12l3 1.8"/></svg>
+        {% elif order.status == 'paid' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.2 5.7 4.8h12.6l1.2 4.4"/><path d="M4.5 9.2a2.3 2.3 0 0 0 4.5.9 2.3 2.3 0 0 0 4.5 0 2.3 2.3 0 0 0 4.5 0 2.3 2.3 0 0 0 4.5-.9"/><path d="M5.6 11.4V19a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1v-7.6"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m4.2 7 7.8 6 7.8-6"/></svg>
+        {% endif %}
+      </div>
+      <div>
+        <strong>{{ display(status_meta[order.status].label) }}</strong>
+        <p>{{ display(status_meta[order.status].desc) }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if order.status == 'pending' %}
+    <div class="pay-card pay-card--compact">
+      <div class="pay-head">
+        <span class="kicker">PAYMENT</span>
+        <h2>{{ t('track.pay_pending', total=(order.total_cents | money)) }}</h2>
+        <p>{{ t('track.pay_note', code=order.order_no[-6:]) }}</p>
+      </div>
+      <div class="pay-body">
+        {% if wechat_pay_qr %}
+        <div class="pay-qr-wrap">
+          <img class="pay-qr pay-qr--small" src="{{ wechat_pay_qr }}" alt="{{ t('success.qr_label') }}">
+          <span class="pay-qr-label">{{ t('success.qr_label') }}</span>
+        </div>
+        {% else %}
+        <div class="pay-qr-wrap">
+          <div class="pay-qr pay-qr--empty pay-qr--small">
+            <span>{{ t('success.qr_missing') }}</span>
+            <em>{{ t('success.qr_contact') }}</em>
+          </div>
+          <span class="pay-qr-label">{{ t('success.qr_label') }}</span>
+        </div>
+        {% endif %}
+        <div class="pay-compact-info">
+          {% if order.payment_claimed_at %}
+          <p class="claim-note is-done">✓ {{ t('success.claimed', time=(order.payment_claimed_at | dt)) }}</p>
+          {% else %}
+          <form class="claim-form" method="post" action="{{ url_for('ClaimPayment', OrderNo=order.order_no) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button class="btn btn-primary" type="submit">{{ t('track.claim_btn') }}</button>
+          </form>
+          <p class="claim-hint">{{ t('track.claim_hint', code=order.order_no[-6:]) }}</p>
+          {% endif %}
+          <div class="pay-contact">
+            <span>{{ t('common.qq_group') }}</span>
+            <button class="copy-inline" type="button" data-copy="{{ site.contact_qq_group }}">{{ site.contact_qq_group }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="track-grid">
+      <div class="track-main">
+        {% if not verified %}
+        <div class="card verify-card">
+          <div class="verify-head">
+            <span class="verify-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="9.6" rx="2"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4M12 14v2.2"/></svg>
+            </span>
+            <div>
+              <h3>{{ t('track.verify_title') }}</h3>
+              <p>{{ t('track.verify_desc') }}</p>
+            </div>
+          </div>
+          <form class="verify-form" method="post" action="{{ url_for('VerifyOrderEmail', OrderNo=order.order_no) }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="email" name="email" placeholder="{{ t('track.verify_ph') }}" maxlength="190" autocomplete="email" required>
+            <button class="btn btn-primary" type="submit">{{ t('track.verify_btn') }}</button>
+          </form>
+          <p class="code-hint">{{ t('track.verify_hint', email=masked_email) }}</p>
+        </div>
+        {% endif %}
+
+        {% if order.status == 'delivered' and verified %}
+        <div class="card code-card">
+          <div class="code-card-head">
+            <div>
+              <span class="kicker">GIFT CARD CODE</span>
+              <h3>{{ t('track.code_title') }}</h3>
+            </div>
+            {% if order.card_code %}
+            <button class="copy-btn" type="button" data-copy="{{ order.card_code }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+              {{ t('track.copy_code') }}
+            </button>
+            {% endif %}
+          </div>
+          {% if order.card_code %}
+          <pre class="card-code">{{ order.card_code }}</pre>
+          {% else %}
+          <p class="muted">{{ t('track.code_mail', email=masked_email) }}</p>
+          {% endif %}
+          <p class="code-hint">{{ t('track.code_how') }}</p>
+          {% if not delivery_mail or delivery_mail.status != 'sent' %}
+          <p class="code-hint">{{ t('track.mail_issue') }}</p>
+          {% endif %}
+        </div>
+
+        {% if files %}
+        <div class="card files-card">
+          <div class="section-mini-head">
+            <h3>{{ t('track.files') }}</h3>
+            <span>{{ files | length }}</span>
+          </div>
+          <div class="file-grid">
+            {% for file in files %}
+            <a class="file-tile" href="{{ url_for('OrderFile', FileId=file.id) }}" target="_blank" rel="noopener">
+              {% if file.mime_type.startswith('image/') %}
+              <img src="{{ url_for('OrderFile', FileId=file.id) }}" alt="{{ file.original_name }}" loading="lazy">
+              {% else %}
+              <span class="file-pdf" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h7.5L19 8.3V20a1.2 1.2 0 0 1-1.2 1.2H7A1.2 1.2 0 0 1 5.8 20V5A1.2 1.2 0 0 1 7 3.8Z"/><path d="M14 4v5h5"/></svg>
+                PDF
+              </span>
+              {% endif %}
+              <span class="file-name">{{ file.original_name }}</span>
+            </a>
+            {% endfor %}
+          </div>
+          <p class="code-hint">{{ t('track.files_hint') }}</p>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <div class="card info-card">
+          <div class="section-mini-head"><h3>{{ t('track.info') }}</h3></div>
+          <dl class="info-list">
+            <div><dt>{{ t('success.product') }}</dt><dd>{{ display(order.product_name) }}</dd></div>
+            <div><dt>{{ t('success.qty') }}</dt><dd>{{ order.quantity }}</dd></div>
+            <div><dt>{{ t('track.unit') }}</dt><dd>{{ order.unit_price_cents | money }}</dd></div>
+            <div><dt>{{ t('track.amount') }}</dt><dd class="strong">{{ order.total_cents | money }}</dd></div>
+            <div><dt>{{ t('track.time') }}</dt><dd>{{ order.created_at | dt }}</dd></div>
+            <div><dt>{{ t('track.email') }}</dt><dd>{{ masked_email }}</dd></div>
+            {% if verified and order.contact_wechat %}
+            <div><dt>{{ t('track.qq') }}</dt><dd>{{ masked_wechat }}</dd></div>
+            {% endif %}
+            {% if verified and order.contact_phone %}
+            <div><dt>{{ t('track.phone') }}</dt><dd>{{ masked_phone }}</dd></div>
+            {% endif %}
+            {% if verified and order.note %}
+            <div><dt>{{ t('track.note') }}</dt><dd>{{ order.note }}</dd></div>
+            {% endif %}
+          </dl>
+        </div>
+      </div>
+
+      <aside class="track-side">
+        <div class="card timeline-card">
+          <div class="section-mini-head"><h3>{{ t('track.progress') }}</h3></div>
+          {% set step = status_meta[order.status].step %}
+          <ol class="timeline">
+            <li class="{% if step >= 1 %}is-done{% endif %}">
+              <span class="tl-dot"></span>
+              <div><strong>{{ t('track.step1') }}</strong><em>{{ order.created_at | dt }}</em></div>
+            </li>
+            <li class="{% if step >= 2 %}is-done{% endif %}{% if step == 1 %} is-current{% endif %}">
+              <span class="tl-dot"></span>
+              <div><strong>{{ t('track.step2') }}</strong><em>{% if step >= 2 and order.paid_at %}{{ order.paid_at | dt }}{% elif order.payment_claimed_at %}{{ t('track.claimed_wait') }}{% else %}{{ t('track.wait_confirm') }}{% endif %}</em></div>
+            </li>
+            <li class="{% if step >= 3 %}is-done{% endif %}{% if step == 2 %} is-current{% endif %}">
+              <span class="tl-dot"></span>
+              <div><strong>{{ t('track.step3') }}</strong><em>{% if step >= 3 and order.delivered_at %}{{ order.delivered_at | dt }}{% else %}{{ t('track.wait_purchase') }}{% endif %}</em></div>
+            </li>
+            <li class="{% if step >= 3 %}is-done{% endif %}">
+              <span class="tl-dot"></span>
+              <div>
+                <strong>{{ t('track.step4') }}</strong>
+                <em>
+                  {% if order.status == 'delivered' %}
+                    {% if verified %}{{ t('track.unlocked') }}
+                    {% else %}{{ t('track.need_verify') }}{% endif %}
+                  {% else %}{{ t('track.after_ship') }}{% endif %}
+                </em>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="card support-card">
+          <span class="support-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 0 1 15 0v4.2a2.8 2.8 0 0 1-2.8 2.8H14"/><rect x="3" y="11.5" width="3.6" height="5.4" rx="1.4"/><rect x="17.4" y="11.5" width="3.6" height="5.4" rx="1.4"/></svg>
+          </span>
+          <h3>{{ t('track.support') }}</h3>
+          <p>{{ t('track.support_desc', hours=display(site.service_hours), group=site.contact_qq_group, pwd=site.contact_qq_group_password) }}</p>
+          <button class="copy-inline" type="button" data-copy="{{ site.contact_qq_group }}">{{ site.contact_qq_group }}</button>
+          <a class="support-mail" href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
+          <a class="support-mail" href="{{ url_for('Guide') }}">{{ t('usage.guide_link') }}</a>
+        </div>
+
+        <div class="card tip-card">
+          <h3>{{ t('track.tip_t') }}</h3>
+          <p>{{ t('track.tip_d') }}</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="section section--tight">
+  <div class="container track-empty-wrap">
+    <div class="track-empty">
+      <div class="empty-illustration" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none">
+          <rect x="20" y="30" width="80" height="58" rx="10" stroke="currentColor" stroke-width="2.5" opacity=".45"/>
+          <path d="M20 46h80" stroke="currentColor" stroke-width="2.5" opacity=".3"/>
+          <circle cx="88" cy="82" r="22" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>
+          <path d="m81 82 5 5 9-10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+          <path d="M34 62h28M34 71h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".3"/>
+        </svg>
+      </div>
+      <h2>{{ t('track.where_title') }}</h2>
+      <p>{{ t('track.where_desc') }}</p>
+      <div class="empty-points">
+        <div><span>01</span> {{ t('track.where_1') }}</div>
+        <div><span>02</span> {{ t('track.where_2') }}</div>
+        <div><span>03</span> {{ t('track.where_3') }}</div>
+      </div>
+      <a class="btn btn-outline" href="{{ url_for('OrderPage') }}">{{ t('track.not_ordered') }}</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

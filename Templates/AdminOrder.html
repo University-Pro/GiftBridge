@@ -1,0 +1,208 @@
+{% extends "AdminBase.html" %}
+
+{% block title %}订单 {{ order.order_no }} · 管理后台{% endblock %}
+{% block page_title %}订单 {{ order.order_no }}{% endblock %}
+{% block page_sub %}创建于 {{ order.created_at | dt }} · 最近更新 {{ order.updated_at | dt }}{% endblock %}
+
+{% block content %}
+<div class="admin-order-bar">
+  <a class="admin-back" href="{{ url_for('AdminOrders') }}">← 返回订单列表</a>
+  <div class="admin-order-meta">
+    <span class="status-pill status-pill--{{ status_meta[order.status].tone }}">
+      <span class="status-dot"></span>{{ status_meta[order.status].label }}
+    </span>
+    <button class="copy-btn copy-btn--ghost" type="button" data-copy="{{ order.order_no }}">复制订单号</button>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('TrackOrder', OrderNo=order.order_no) }}" target="_blank" rel="noopener">查看客户页面 ↗</a>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="detail-main">
+    <div class="admin-panel">
+      <div class="admin-panel-head">
+        <div><h2>客户信息</h2><p>下单时填写的联系方式。</p></div>
+        <a class="btn btn-ghost btn-sm" href="mailto:{{ order.contact_email }}">发送邮件</a>
+      </div>
+      <dl class="admin-dl">
+        <div><dt>邮箱</dt><dd><a href="mailto:{{ order.contact_email }}">{{ order.contact_email }}</a></dd></div>
+        <div><dt>微信 / QQ</dt><dd>{{ order.contact_wechat or '—' }}</dd></div>
+        <div><dt>手机号</dt><dd>{{ order.contact_phone or '—' }}</dd></div>
+        <div class="dl-full"><dt>客户备注</dt><dd>{% if order.note %}{{ order.note }}{% else %}<span class="muted">无</span>{% endif %}</dd></div>
+      </dl>
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-head"><div><h2>订单信息</h2><p>商品与金额明细。</p></div></div>
+      <dl class="admin-dl">
+        <div><dt>商品</dt><dd>{{ order.product_name }}</dd></div>
+        <div><dt>数量</dt><dd>{{ order.quantity }} 份</dd></div>
+        <div><dt>单价</dt><dd>{{ order.unit_price_cents | money }}</dd></div>
+        <div><dt>订单金额</dt><dd class="strong">{{ order.total_cents | money }}</dd></div>
+        <div><dt>下单时间</dt><dd>{{ order.created_at | dt('%Y-%m-%d %H:%M:%S') }}</dd></div>
+        <div><dt>付款时间</dt><dd>{{ order.paid_at | dt('%Y-%m-%d %H:%M:%S') }}</dd></div>
+        <div><dt>客户标记付款</dt><dd>{% if order.payment_claimed_at %}{{ order.payment_claimed_at | dt('%Y-%m-%d %H:%M:%S') }}{% else %}—{% endif %}</dd></div>
+        <div><dt>发货时间</dt><dd>{{ order.delivered_at | dt('%Y-%m-%d %H:%M:%S') }}</dd></div>
+        <div><dt>订单 ID</dt><dd class="mono">#{{ order.id }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-head">
+        <div><h2>卡密</h2><p>客户可在订单页查看并复制。</p></div>
+        {% if order.card_code %}
+        <button class="copy-btn copy-btn--ghost" type="button" data-copy="{{ order.card_code }}">复制卡密</button>
+        {% endif %}
+      </div>
+      {% if order.card_code %}
+      <pre class="admin-code">{{ order.card_code }}</pre>
+      {% else %}
+      <p class="admin-muted-block">尚未填写卡密。可在右侧「发货」表单中填写并上传卡片照片。</p>
+      {% endif %}
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-head">
+        <div><h2>卡片照片 / 凭证</h2><p>仅管理员与持有订单号的客户可见。</p></div>
+        <span class="admin-count">{{ files | length }} 个文件</span>
+      </div>
+      {% if files %}
+      <div class="admin-file-grid">
+        {% for file in files %}
+        <div class="admin-file">
+          <a class="admin-file-preview" href="{{ url_for('OrderFile', FileId=file.id) }}" target="_blank" rel="noopener">
+            {% if file.mime_type.startswith('image/') %}
+            <img src="{{ url_for('OrderFile', FileId=file.id) }}" alt="{{ file.original_name }}" loading="lazy">
+            {% else %}
+            <span class="admin-file-pdf">PDF</span>
+            {% endif %}
+          </a>
+          <div class="admin-file-meta">
+            <span class="admin-file-name" title="{{ file.original_name }}">{{ file.original_name }}</span>
+            <span class="table-sub">{{ (file.size_bytes / 1024) | round(1) }} KB · {{ file.created_at | dt }}</span>
+          </div>
+          <div class="admin-file-actions">
+            <a href="{{ url_for('OrderFile', FileId=file.id, download=1) }}">下载</a>
+            <form method="post" action="{{ url_for('AdminDeleteFile', OrderId=order.id, FileId=file.id) }}" data-confirm="确认删除该文件？删除后客户将无法查看。">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button type="submit" class="link-danger">删除</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="admin-muted-block">还没有上传任何文件。</p>
+      {% endif %}
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-head"><div><h2>邮件记录</h2><p>最近 15 封与订单相关的通知邮件。</p></div></div>
+      {% if emails %}
+      <div class="admin-table-wrap">
+        <table class="admin-table admin-table--compact">
+          <thead><tr><th>时间</th><th>收件人</th><th>主题</th><th>结果</th></tr></thead>
+          <tbody>
+            {% for mail in emails %}
+            <tr>
+              <td class="table-sub">{{ mail.created_at | dt }}</td>
+              <td class="table-main">{{ mail.to_email }}</td>
+              <td>
+                <span class="table-main">{{ mail.subject }}</span>
+                {% if mail.error %}<span class="table-error" title="{{ mail.error }}">{{ mail.error }}</span>{% endif %}
+              </td>
+              <td>
+                {% if mail.status == 'sent' %}<span class="status-pill status-pill--green"><span class="status-dot"></span>已发送</span>
+                {% elif mail.status == 'failed' %}<span class="status-pill status-pill--red"><span class="status-dot"></span>失败</span>
+                {% else %}<span class="status-pill status-pill--amber"><span class="status-dot"></span>未发送</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="admin-muted-block">暂无邮件记录。</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <aside class="detail-side">
+    {% if order.payment_claimed_at and order.status == 'pending' %}
+    <div class="admin-panel admin-panel--claim">
+      <h2>客户已标记付款</h2>
+      <p class="panel-note">客户于 {{ order.payment_claimed_at | dt }} 点击「我已付款」，请核对微信收款记录。</p>
+      <form method="post" action="{{ url_for('AdminOrderStatus', OrderId=order.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="paid">
+        <button class="btn btn-primary btn-block" type="submit">确认收款，开始采购</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <div class="admin-panel">
+      <h2>更新状态</h2>
+      <p class="panel-note">发货请使用下方发货表单，会自动记录发货时间并通知客户。</p>
+      <form method="post" action="{{ url_for('AdminOrderStatus', OrderId=order.id) }}" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="status">订单状态</label>
+          <select id="status" name="status">
+            <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>待确认</option>
+            <option value="paid" {% if order.status == 'paid' %}selected{% endif %}>采购中（已付款）</option>
+            <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>已取消</option>
+          </select>
+        </div>
+        <button class="btn btn-outline btn-block" type="submit">保存状态</button>
+      </form>
+    </div>
+
+    <div class="admin-panel admin-panel--highlight">
+      <h2>发货</h2>
+      <p class="panel-note">填写卡密、上传卡片实拍，保存后自动标记为已发货。客户需凭订单号 + 下单邮箱验证后查看；勾选通知且已配置 SMTP 时会同时发邮件。</p>
+      <form method="post" action="{{ url_for('AdminOrderDeliver', OrderId=order.id) }}" enctype="multipart/form-data" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="card_code">卡密 / 兑换码</label>
+          <textarea id="card_code" name="card_code" rows="4" placeholder="例如：XXXX-XXXX-XXXX-XXXX&#10;支持多行，可附加使用说明">{{ order.card_code }}</textarea>
+        </div>
+        <div class="field">
+          <label for="files">卡片照片 / PDF</label>
+          <input type="file" id="files" name="files" multiple accept=".jpg,.jpeg,.png,.webp,.pdf">
+          <span class="field-hint">支持 JPG / PNG / WEBP / PDF，单文件 ≤ 8MB，单次最多 6 个。</span>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" name="notify" checked>
+          <span>发货后立即发送邮件通知客户</span>
+        </label>
+        {% if not smtp_configured %}
+        <p class="inline-warning">SMTP 未配置，邮件不会真正发出。配置后可点「重发邮件」。</p>
+        {% endif %}
+        <button class="btn btn-primary btn-block" type="submit">标记已发货</button>
+      </form>
+    </div>
+
+    <div class="admin-panel">
+      <h2>邮件</h2>
+      <p class="panel-note">
+        {% if order.status == 'delivered' %}重发发货邮件（含卡密与全部附件，附件合计不超过 15MB）。{% else %}补发订单确认邮件。{% endif %}
+      </p>
+      <form method="post" action="{{ url_for('AdminResendEmail', OrderId=order.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn-outline btn-block" type="submit">重新发送邮件</button>
+      </form>
+    </div>
+
+    <div class="admin-panel">
+      <h2>内部备注</h2>
+      <form method="post" action="{{ url_for('AdminOrderNote', OrderId=order.id) }}" class="stack-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <div class="field">
+          <label for="admin_note" class="sr-only">内部备注</label>
+          <textarea id="admin_note" name="admin_note" rows="4" placeholder="仅管理员可见，例如采购门店、小票编号等">{{ order.admin_note }}</textarea>
+        </div>
+        <button class="btn btn-ghost btn-block" type="submit">保存备注</button>
+      </form>
+    </div>
+  </aside>
+</div>
+{% endblock %}

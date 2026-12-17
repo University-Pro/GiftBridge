@@ -1,0 +1,118 @@
+{% extends "Base.html" %}
+
+{% if kind == 'terms' %}
+  {% set page_title = t('common.terms') %}
+  {% set page_desc = t('legal.terms_desc') %}
+{% else %}
+  {% set page_title = t('common.privacy') %}
+  {% set page_desc = t('legal.privacy_desc') %}
+{% endif %}
+
+{% block title %}{{ page_title }} · {{ site.name }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="{{ 'Breadcrumb' if lang == 'en' else '面包屑' }}">
+      <a href="{{ url_for('Index') }}">{{ t('nav.home') }}</a>
+      <span>/</span>
+      <span>{{ page_title }}</span>
+    </nav>
+    <h1>{{ page_title }}</h1>
+    <p class="page-lead">{{ page_desc }} {{ t('legal.updated') }}</p>
+    {% if lang != 'zh' %}
+    <p class="legal-lang-note">{{ t('legal.lang_note') }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container legal-layout">
+    <article class="legal-body card">
+      {% if kind == 'terms' %}
+      <h2>一、服务说明</h2>
+      <p>{{ site.name }}（{{ site.name_cn }}）提供的是独立的第三方代购服务：我们受你的委托，在日本当地便利店与正规零售商店购买 Google Play / Apple 礼品卡（3,000 日元面额，日本区），并将卡密与卡片实拍交付给你。本平台与 Google、Apple 及其关联公司无隶属、代理或合作关系。</p>
+      <p>礼品卡存在区域限制：Google Play 礼品卡需日本区 Google 账号，Apple Gift Card 需日本区 Apple ID。请在下单前确认你的账号区域，因区域不符导致的无法兑换不属于质量问题。</p>
+
+      <h2>二、下单与支付</h2>
+      <p>你无需注册账户即可提交订单。订单提交后，系统会生成唯一订单号，并在页面显示微信个人收款码。请扫码支付对应金额，并在备注中填写订单号后 6 位；付款后在订单页点击「我已完成付款」或加入 QQ 群发送截图，客服确认收款后订单进入采购流程。付款前你可以随时取消订单。</p>
+      <p>商品价格以页面展示及客服确认为准，已包含代购服务费，不另收隐藏费用。请只向页面或客服提供的收款码付款，谨防诈骗。</p>
+
+      <h2>三、采购与发货</h2>
+      <p>我们会在确认收款后尽快完成采购，通常当天完成；若遇门店缺货、限购等特殊情况，会主动联系你协商补货时间或退款。</p>
+      <p>发货后，卡密与卡片实拍会上传至订单页。为保护卡密，查看时需验证下单邮箱；若站点已配置邮件通知，也会发送至你预留的邮箱。请确保邮箱填写正确，并妥善保管订单号。</p>
+
+      <h2>四、售后与退款</h2>
+      <ul>
+        <li>尚未采购前取消订单，全额退款。</li>
+        <li>已发货但礼品卡经核实无法兑换，提供免费补发或全额退款。</li>
+        <li>因账号区域不符（非日本区）、已兑换后转卖、泄露卡密等导致的损失，不在售后范围内。</li>
+        <li>因官方政策调整等不可抗力导致无法使用的，双方协商解决。</li>
+      </ul>
+
+      <h2>五、用户义务</h2>
+      <p>你承诺所提供的信息真实有效，不将所购礼品卡用于任何违法用途，不通过恶意退款、伪造凭证等方式损害平台或其他用户权益。违反上述约定，我们有权暂停或取消相关订单。</p>
+
+      <h2>六、责任限制</h2>
+      <p>我们尽合理努力保证采购渠道正规、交付及时，但不对官方平台的服务可用性、订阅政策变化承担责任。因不可抗力或第三方原因造成的延迟，我们会及时告知并协助处理。</p>
+
+      <h2>七、联系我们</h2>
+      <p>如对本条款有任何疑问，请加入 QQ 服务群 <strong>{{ site.contact_qq_group }}</strong>（加群密码 {{ site.contact_qq_group_password }}），或发送邮件至 <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>。</p>
+      {% else %}
+      <h2>一、我们收集的信息</h2>
+      <p>为完成订单履约，我们会收集你在下单时主动提供的信息，包括：邮箱地址、微信 / QQ 号、手机号（选填）、订单备注，以及订单号、商品、金额、下单时间等订单记录。</p>
+      <p>为保证站点安全，服务器可能记录必要的访问日志（如 IP 地址、访问时间），用于限流与异常排查。</p>
+
+      <h2>二、信息的使用</h2>
+      <ul>
+        <li>与你确认订单、支付与发货事宜；</li>
+        <li>向你发送订单确认、发货通知与卡密邮件；</li>
+        <li>处理售后、退款与争议；</li>
+        <li>防范欺诈、滥用与安全风险。</li>
+      </ul>
+      <p>我们不会将你的联系方式用于营销推广，也不会向任何第三方出售你的个人信息。</p>
+
+      <h2>三、信息的存储与保护</h2>
+      <p>订单信息存储在我们的服务器数据库中，仅授权的工作人员可访问。我们采用访问控制、传输加密（HTTPS）等措施保护数据安全。订单查询页面会对邮箱与联系方式进行脱敏展示；卡密需同时持有订单号并通过下单邮箱验证后才可见。</p>
+      <p>我们会在完成订单履约及满足法定义务所需的合理期限内保留订单信息，超期后删除或匿名化处理。</p>
+
+      <h2>四、信息的共享</h2>
+      <p>除以下情形外，我们不会向第三方共享你的个人信息：</p>
+      <ul>
+        <li>为发送邮件而使用邮件服务商，仅共享收件邮箱与邮件内容；</li>
+        <li>根据法律法规、司法或行政机关的合法要求；</li>
+        <li>为保护平台、用户或公众的合法权益所必需。</li>
+      </ul>
+
+      <h2>五、你的权利</h2>
+      <p>你可以通过 QQ 服务群或邮箱联系我们，查询、更正或删除你的个人信息。删除请求可能影响订单查询与售后处理，请在订单完成后提出。</p>
+
+      <h2>六、Cookie 与本地存储</h2>
+      <p>本站使用必要的会话 Cookie 维持管理后台登录状态与订单查询会话，不用于广告追踪。你可以通过浏览器设置清除 Cookie，但这可能导致部分功能不可用。</p>
+
+      <h2>七、政策更新</h2>
+      <p>我们可能根据业务或法规变化更新本政策，更新后的版本会发布在本页面并标注日期。继续使用本站服务即表示你接受更新后的政策。</p>
+
+      <h2>八、联系我们</h2>
+      <p>隐私相关问题请联系 QQ 服务群 <strong>{{ site.contact_qq_group }}</strong>（密码 {{ site.contact_qq_group_password }}），或邮箱 <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>。</p>
+      {% endif %}
+    </article>
+
+    <aside class="legal-side">
+      <div class="card legal-nav">
+        <h3>{{ t('legal.related') }}</h3>
+        <a class="{% if kind == 'terms' %}is-active{% endif %}" href="{{ url_for('Terms') }}">{{ t('common.terms') }}</a>
+        <a class="{% if kind == 'privacy' %}is-active{% endif %}" href="{{ url_for('Privacy') }}">{{ t('common.privacy') }}</a>
+        <a href="{{ url_for('Guide') }}">{{ t('common.guide') }}</a>
+        <a href="{{ url_for('Track') }}">{{ t('nav.track') }}</a>
+      </div>
+      <div class="card legal-contact">
+        <h3>{{ t('legal.help') }}</h3>
+        <p>{{ display(site.service_hours) }}</p>
+        <button class="copy-inline" type="button" data-copy="{{ site.contact_qq_group }}">QQ群 {{ site.contact_qq_group }}</button>
+        <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

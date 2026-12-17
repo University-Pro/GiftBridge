@@ -1,0 +1,297 @@
+{% extends "Base.html" %}
+
+{% block title %}{{ t('guide.title') }} · {{ site.name }}{% endblock %}
+{% block description %}{{ t('guide.lead') }}{% endblock %}
+
+{% block content %}
+<section class="page-hero guide-hero">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="{{ 'Breadcrumb' if lang == 'en' else '面包屑' }}">
+      <a href="{{ url_for('Index') }}">{{ t('nav.home') }}</a>
+      <span>/</span>
+      <span>{{ t('nav.guide') }}</span>
+    </nav>
+    <span class="kicker">{{ t('guide.kicker') }}</span>
+    <h1>{{ t('guide.title') }}</h1>
+    <p class="page-lead">{{ t('guide.lead') }}</p>
+    <div class="guide-toc">
+      <a href="#before">{{ t('guide.toc1') }}</a>
+      <a href="#redeem">{{ t('guide.toc2') }}</a>
+      <a href="#ai">{{ t('guide.toc3') }}</a>
+      <a href="#more">{{ t('guide.toc4') }}</a>
+      <a href="#trouble">{{ t('guide.toc5') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight">
+  <div class="container guide-wrap">
+
+    <article class="card guide-card" id="before">
+      <div class="guide-card-head">
+        <span class="guide-num">①</span>
+        <div>
+          <h2>{{ t('g1.title') }}</h2>
+          <p>{{ t('g1.desc') }}</p>
+        </div>
+      </div>
+      <div class="guide-split">
+        <div class="guide-panel">
+          <h3>{{ t('g1.apple_t') }}</h3>
+          <ol class="guide-steps">
+            <li><span>1</span><div>{{ t('g1.apple_1') }}</div></li>
+            <li><span>2</span><div>{{ t('g1.apple_2') }}</div></li>
+            <li><span>3</span><div>{{ t('g1.apple_3') }}</div></li>
+          </ol>
+          <div class="shot-grid shot-grid--phone">
+        <figure class="shot-figure">
+          {% if shot('AppleAccount') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('AppleAccount') }}" alt="{{ t('g1.cap1') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/AppleAccount.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G1.CAP1</strong> {{ t('g1.cap1') }}</figcaption>
+        </figure>
+          </div>
+        </div>
+        <div class="guide-panel">
+          <h3>{{ t('g1.google_t') }}</h3>
+          <ol class="guide-steps">
+            <li><span>1</span><div>{{ t('g1.google_1') }}</div></li>
+            <li><span>2</span><div>{{ t('g1.google_2') }}</div></li>
+            <li><span>3</span><div>{{ t('g1.google_3') }}</div></li>
+          </ol>
+          <div class="shot-grid shot-grid--phone">
+        <figure class="shot-figure">
+          {% if shot('GoogleAccount') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('GoogleAccount') }}" alt="{{ t('g1.cap2') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/GoogleAccount.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G1.CAP2</strong> {{ t('g1.cap2') }}</figcaption>
+        </figure>
+          </div>
+        </div>
+      </div>
+      <div class="guide-warn"><strong>{{ t('g1.warn_label') }}</strong>{{ t('g1.warn') }}</div>
+    </article>
+
+    <article class="card guide-card" id="redeem">
+      <div class="guide-card-head">
+        <span class="guide-num">②</span>
+        <div>
+          <h2>{{ t('g2.title') }}</h2>
+          <p>{{ t('g2.desc') }}</p>
+        </div>
+      </div>
+
+      <h3 class="guide-subtitle">{{ t('g2.google_t') }}</h3>
+      <ol class="guide-steps guide-steps--big">
+        <li><span>1</span><div><strong>{{ t('g2.g1') }}</strong><p>{{ t('g2.g1d') }}</p></div></li>
+        <li><span>2</span><div><strong>{{ t('g2.g2') }}</strong><p>{{ t('g2.g2d') }}</p></div></li>
+        <li><span>3</span><div><strong>{{ t('g2.g3') }}</strong><p>{{ t('g2.g3d') }}</p></div></li>
+      </ol>
+      <div class="shot-grid">
+        <figure class="shot-figure">
+          {% if shot('GoogleRedeem1') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('GoogleRedeem1') }}" alt="{{ t('g2.gcap1') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/GoogleRedeem1.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G2.GCAP1</strong> {{ t('g2.gcap1') }}</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          {% if shot('GoogleRedeem2') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('GoogleRedeem2') }}" alt="{{ t('g2.gcap2') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/GoogleRedeem2.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G2.GCAP2</strong> {{ t('g2.gcap2') }}</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          {% if shot('GoogleBalance') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('GoogleBalance') }}" alt="{{ t('g2.gcap3') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/GoogleBalance.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G2.GCAP3</strong> {{ t('g2.gcap3') }}</figcaption>
+        </figure>
+      </div>
+
+      <h3 class="guide-subtitle">{{ t('g2.apple_t') }}</h3>
+      <ol class="guide-steps guide-steps--big">
+        <li><span>1</span><div><strong>{{ t('g2.a1') }}</strong><p>{{ t('g2.a1d') }}</p></div></li>
+        <li><span>2</span><div><strong>{{ t('g2.a2') }}</strong><p>{{ t('g2.a2d') }}</p></div></li>
+        <li><span>3</span><div><strong>{{ t('g2.a3') }}</strong><p>{{ t('g2.a3d') }}</p></div></li>
+      </ol>
+      <div class="shot-grid">
+        <figure class="shot-figure">
+          {% if shot('AppleRedeem1') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('AppleRedeem1') }}" alt="{{ t('g2.acap1') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/AppleRedeem1.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G2.ACAP1</strong> {{ t('g2.acap1') }}</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          {% if shot('AppleRedeem2') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('AppleRedeem2') }}" alt="{{ t('g2.acap2') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/AppleRedeem2.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G2.ACAP2</strong> {{ t('g2.acap2') }}</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          {% if shot('AppleBalance') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('AppleBalance') }}" alt="{{ t('g2.acap3') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/AppleBalance.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G2.ACAP3</strong> {{ t('g2.acap3') }}</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="card guide-card guide-card--highlight" id="ai">
+      <div class="guide-card-head">
+        <span class="guide-num">③</span>
+        <div>
+          <h2>{{ t('g3.title') }}</h2>
+          <p>{{ t('g3.desc') }}</p>
+        </div>
+      </div>
+      <div class="guide-split">
+        <div class="guide-panel">
+          <h3>{{ t('g3.ios_t') }}</h3>
+          <ol class="guide-steps">
+            <li><span>1</span><div>{{ t('g3.i1') }}</div></li>
+            <li><span>2</span><div>{{ t('g3.i2') }}</div></li>
+            <li><span>3</span><div>{{ t('g3.i3') }}</div></li>
+          </ol>
+        </div>
+        <div class="guide-panel">
+          <h3>{{ t('g3.android_t') }}</h3>
+          <ol class="guide-steps">
+            <li><span>1</span><div>{{ t('g3.an1') }}</div></li>
+            <li><span>2</span><div>{{ t('g3.an2') }}</div></li>
+            <li><span>3</span><div>{{ t('g3.an3') }}</div></li>
+          </ol>
+        </div>
+      </div>
+      <div class="shot-grid">
+        <figure class="shot-figure">
+          {% if shot('AiSubscribe') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('AiSubscribe') }}" alt="{{ t('g3.cap1') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/AiSubscribe.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G3.CAP1</strong> {{ t('g3.cap1') }}</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          {% if shot('AiPayBalance') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('AiPayBalance') }}" alt="{{ t('g3.cap2') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/AiPayBalance.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G3.CAP2</strong> {{ t('g3.cap2') }}</figcaption>
+        </figure>
+        <figure class="shot-figure">
+          {% if shot('AiSuccess') %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><img src="{{ shot('AiSuccess') }}" alt="{{ t('g3.cap3') }}"></div>
+          {% else %}
+          <div class="shot-frame{" shot-frame--wide" if Wide else ""}"><div class="shot-placeholder">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></svg>
+            <span>{{ t('g6.shot') }}</span><code>Static/Img/Guide/AiSuccess.jpg</code>
+          </div></div>
+          {% endif %}
+          <figcaption class="shot-caption"><strong>G3.CAP3</strong> {{ t('g3.cap3') }}</figcaption>
+        </figure>
+      </div>
+      <div class="guide-warn guide-warn--info"><strong>{{ t('g3.warn_label') }}</strong>{{ t('g3.warn') }}</div>
+    </article>
+
+    <article class="card guide-card" id="more">
+      <div class="guide-card-head">
+        <span class="guide-num">④</span>
+        <div>
+          <h2>{{ t('g4.title') }}</h2>
+          <p>{{ t('g4.desc') }}</p>
+        </div>
+      </div>
+      <div class="guide-split">
+        <div class="guide-panel">
+          <h3>{{ t('g4.google_t') }}</h3>
+          <ul class="guide-list">
+            <li>{{ t('g4.g1') }}</li><li>{{ t('g4.g2') }}</li><li>{{ t('g4.g3') }}</li>
+          </ul>
+        </div>
+        <div class="guide-panel">
+          <h3>{{ t('g4.apple_t') }}</h3>
+          <ul class="guide-list">
+            <li>{{ t('g4.a1') }}</li><li>{{ t('g4.a2') }}</li><li>{{ t('g4.a3') }}</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <article class="card guide-card" id="trouble">
+      <div class="guide-card-head">
+        <span class="guide-num">⑤</span>
+        <div>
+          <h2>{{ t('g5.title') }}</h2>
+          <p>{{ t('g5.desc') }}</p>
+        </div>
+      </div>
+      <div class="guide-faq">
+        {% for i in range(1, 6) %}
+        <details {% if i == 1 %}open{% endif %}>
+          <summary>{{ t('g5.q' ~ i) }}</summary>
+          <p>{{ t('g5.a' ~ i) }}</p>
+        </details>
+        {% endfor %}
+      </div>
+    </article>
+
+    <div class="guide-contact card">
+      <div>
+        <h3>{{ t('g6.help_t') }}</h3>
+        <p>{{ t('g6.help_d', group=site.contact_qq_group, pwd=site.contact_qq_group_password) }}</p>
+      </div>
+      <div class="guide-contact-actions">
+        <button class="copy-inline" type="button" data-copy="{{ site.contact_qq_group }}">{{ t('g6.copy') }}</button>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('Track') }}">{{ t('track.search') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+**
+!Requirements.txt
+!App.py
+!Config.py
+!I18n.py
+!Templates/
+!Templates/**
+!Static/
+!Static/**
+**/__pycache__/
+**/.DS_Store

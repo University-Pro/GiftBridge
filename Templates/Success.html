@@ -1,0 +1,145 @@
+{% extends "Base.html" %}
+
+{% block title %}{{ t('success.title') }} · {{ order.order_no }} · {{ site.name }}{% endblock %}
+
+{% block content %}
+<section class="success-section">
+  <div class="container success-wrap">
+    <div class="success-icon" aria-hidden="true">
+      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="28" cy="28" r="24"/>
+        <path d="m17 28.5 7.2 7.2L39 20.5"/>
+      </svg>
+    </div>
+
+    <h1>{{ t('success.title') }}</h1>
+    <p class="success-lead">
+      {{ t('success.lead', total=(order.total_cents | money)) }}
+    </p>
+
+    <div class="order-number-card">
+      <div class="onc-label">{{ t('success.your_no') }}</div>
+      <div class="onc-value">
+        <span id="orderNo">{{ order.order_no }}</span>
+        <button class="copy-btn" type="button" data-copy="{{ order.order_no }}" aria-label="{{ t('track.copy_no') }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+          <span>{{ t('common.copy') }}</span>
+        </button>
+      </div>
+      <p class="onc-hint">{{ t('success.no_hint') }}</p>
+    </div>
+
+    <div class="order-digest">
+      <div class="digest-item">
+        <span>{{ t('success.product') }}</span>
+        <strong>{{ display(order.product_name) }}</strong>
+      </div>
+      <div class="digest-item">
+        <span>{{ t('success.qty') }}</span>
+        <strong>{{ order.quantity }}</strong>
+      </div>
+      <div class="digest-item">
+        <span>{{ t('success.amount') }}</span>
+        <strong>{{ order.total_cents | money }}</strong>
+      </div>
+      <div class="digest-item">
+        <span>{{ t('success.email') }}</span>
+        <strong>{{ order.contact_email | mask_email }}</strong>
+      </div>
+      <div class="digest-item">
+        <span>{{ t('success.time') }}</span>
+        <strong>{{ order.created_at | dt }}</strong>
+      </div>
+    </div>
+
+    {% if order.status == 'pending' %}
+    <div class="pay-card">
+      <div class="pay-head">
+        <span class="kicker">PAYMENT</span>
+        <h2>{{ t('success.pay_title', total=(order.total_cents | money)) }}</h2>
+        <p>{{ t('success.pay_sub') }}<strong class="mono">{{ order.order_no[-6:] }}</strong></p>
+      </div>
+      <div class="pay-body">
+        {% if wechat_pay_qr %}
+        <div class="pay-qr-wrap">
+          <img class="pay-qr" src="{{ wechat_pay_qr }}" alt="{{ t('success.qr_label') }}">
+          <span class="pay-qr-label">{{ t('success.qr_label') }}</span>
+        </div>
+        {% else %}
+        <div class="pay-qr-wrap">
+          <div class="pay-qr pay-qr--empty">
+            <span>{{ t('success.qr_missing') }}</span>
+            <em>{{ t('success.qr_contact') }}</em>
+          </div>
+          <span class="pay-qr-label">{{ t('success.qr_label') }}</span>
+        </div>
+        {% endif %}
+        <ol class="pay-steps">
+          <li><span class="pay-num">1</span><div><strong>{{ t('success.pay_step1_t') }}</strong><em>{{ t('success.pay_step1_d', total=(order.total_cents | money), code=order.order_no[-6:]) }}</em></div></li>
+          <li><span class="pay-num">2</span><div><strong>{{ t('success.pay_step2_t') }}</strong><em>{{ t('success.pay_step2_d') }}</em></div></li>
+          <li><span class="pay-num">3</span><div><strong>{{ t('success.pay_step3_t') }}</strong><em>{{ t('success.pay_step3_d') }}</em></div></li>
+          <li><span class="pay-num">4</span><div><strong>{{ t('success.pay_step4_t') }}</strong><em>{{ t('success.pay_step4_d') }}</em></div></li>
+        </ol>
+      </div>
+      <div class="pay-claim">
+        {% if order.payment_claimed_at %}
+        <p class="claim-note is-done">✓ {{ t('success.claimed', time=(order.payment_claimed_at | dt)) }}</p>
+        {% else %}
+        <form method="post" action="{{ url_for('ClaimPayment', OrderNo=order.order_no) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn btn-primary btn-lg" type="submit">{{ t('success.claim_btn') }}</button>
+        </form>
+        <p class="claim-hint">{{ t('success.claim_hint', code=order.order_no[-6:]) }}</p>
+        {% endif %}
+      </div>
+      <div class="pay-contact">
+        <span>{{ t('common.qq_group') }}</span>
+        <button class="copy-inline" type="button" data-copy="{{ site.contact_qq_group }}">{{ site.contact_qq_group }}</button>
+        <span class="contact-hint">{{ t('common.join_password') }} {{ site.contact_qq_group_password }}</span>
+        <span class="pay-hours">{{ display(site.service_hours) }}</span>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="timeline-card">
+      <ol class="timeline timeline--horizontal">
+        <li class="is-done">
+          <span class="tl-dot"></span>
+          <div><strong>{{ t('success.tl1') }}</strong><em>{{ order.created_at | dt }}</em></div>
+        </li>
+        <li>
+          <span class="tl-dot"></span>
+          <div><strong>{{ t('success.tl2') }}</strong><em>{{ t('success.waiting') }}</em></div>
+        </li>
+        <li>
+          <span class="tl-dot"></span>
+          <div><strong>{{ t('success.tl3') }}</strong><em>{{ t('success.after_pay') }}</em></div>
+        </li>
+        <li>
+          <span class="tl-dot"></span>
+          <div><strong>{{ t('success.tl4') }}</strong><em>{{ t('success.after_ship') }}</em></div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="success-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('TrackOrder', OrderNo=order.order_no) }}">{{ t('success.view_order') }}</a>
+      <a class="btn btn-outline btn-lg" href="{{ url_for('Index') }}">{{ t('common.back_home') }}</a>
+    </div>
+
+    <p class="success-guide">
+      {{ t('success.guide_link') }}<a href="{{ url_for('Guide') }}">{{ t('success.guide_link2') }}</a>
+    </p>
+
+    <p class="success-footnote">
+      {% if ack_mail and ack_mail.status == 'sent' %}
+      {{ t('success.mail_sent') }}
+      {% elif smtp_configured %}
+      {{ t('success.mail_delay') }}
+      {% else %}
+      {{ t('success.mail_off') }}
+      {% endif %}
+    </p>
+  </div>
+</section>
+{% endblock %}

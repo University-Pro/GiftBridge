@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>管理登录 · {{ site.name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='Img/Favicon.svg') }}" type="image/svg+xml">
+  <script src="{{ url_for('static', filename='Js/Theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='Fonts/Fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='Css/Anthropic.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='Css/Style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='Css/Admin.css') }}">
+</head>
+<body class="admin-body admin-login-body">
+  {% include "LogoDefs.svg" %}
+  <div class="login-shell">
+    <div class="login-panel login-panel--brand">
+      {% include "_ThemePicker.html" %}
+      <a class="brand" href="{{ url_for('Index') }}">
+        <span class="brand-mark">{% include "Logo.svg" %}</span>
+        <span class="brand-text"><strong>{{ site.name }}</strong><em>{{ site.name_cn }}</em></span>
+      </a>
+      <div class="login-brand-copy">
+        <span class="kicker">OPERATIONS CONSOLE</span>
+        <h1>订单、卡密、通知，<br>在一个地方完成。</h1>
+        <p>上传日本门店采购的礼品卡实拍与卡密，客户凭订单号 + 下单邮箱验证后查看。所有操作留痕，可随时回查。</p>
+      </div>
+      <ul class="login-points">
+        <li><span>01</span> 订单状态一览与筛选</li>
+        <li><span>02</span> 卡密与卡片照片上传</li>
+        <li><span>03</span> 一键发送 / 重发通知邮件</li>
+      </ul>
+      <p class="login-foot">© {{ current_year }} {{ site.name }} · {{ site.name_cn }}</p>
+    </div>
+
+    <div class="login-panel login-panel--form">
+      <form class="login-card" method="post" action="{{ url_for('AdminLogin') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+        <h2>管理员登录</h2>
+        <p class="login-sub">请使用后台账号登录，仅授权人员可访问。</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="login-alert login-alert--{{ category if category in ['success','error','info'] else 'info' }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="field">
+          <label for="username">用户名</label>
+          <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">密码</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">登录后台</button>
+        <a class="login-back" href="{{ url_for('Index') }}">← 返回网站首页</a>
+      </form>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='Js/Main.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% set _next = request.full_path if request.query_string else request.path %}
+<div class="lang-switch" data-lang-switch>
+  <button class="lang-btn" type="button" aria-expanded="false" aria-haspopup="true"
+          aria-controls="LangMenu" title="{{ t('common.lang_switch') }}">
+    <svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.4"/>
+      <path d="M3.8 12h16.4M12 3.6c2.2 2.3 3.4 5.3 3.4 8.4s-1.2 6.1-3.4 8.4c-2.2-2.3-3.4-5.3-3.4-8.4S9.8 5.9 12 3.6Z"/>
+    </svg>
+    <span class="lang-current">{{ lang_meta[lang].short }}</span>
+    <svg class="lang-caret" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5 6 6.5l5-5"/></svg>
+  </button>
+  <div class="lang-menu" id="LangMenu" role="menu">
+    {% for item in langs %}
+    <a class="lang-item{% if item.code == lang %} is-active{% endif %}"
+       role="menuitem" hreflang="{{ item.html }}"
+       href="{{ url_for('SetLang', Lang=item.code, next=_next) }}">
+      <span class="lang-label">{{ item.label }}</span>
+      <span class="lang-code">{{ item.short }}</span>
+      {% if item.code == lang %}
+      <svg class="lang-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+      {% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</div>

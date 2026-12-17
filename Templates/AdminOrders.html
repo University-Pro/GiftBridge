@@ -1,0 +1,104 @@
+{% extends "AdminBase.html" %}
+
+{% block title %}订单 · 管理后台{% endblock %}
+{% block page_title %}订单{% endblock %}
+{% block page_sub %}共 {{ total }} 笔符合条件的订单{% endblock %}
+
+{% block content %}
+<div class="admin-panel">
+  <div class="admin-toolbar">
+    <div class="admin-tabs" role="tablist" aria-label="按状态筛选">
+      {% set tabs = [
+        ('', '全部', counts.all),
+        ('pending', '待确认', counts.pending),
+        ('paid', '采购中', counts.paid),
+        ('delivered', '已发货', counts.delivered),
+        ('cancelled', '已取消', counts.cancelled)
+      ] %}
+      {% for value, label, count in tabs %}
+      <a class="admin-tab{% if status == value and not claimed %} is-active{% endif %}"
+         href="{{ url_for('AdminOrders', status=value or None, claimed=None, q=q or None) }}">
+        {{ label }} <span>{{ count }}</span>
+      </a>
+      {% endfor %}
+      <a class="admin-tab{% if claimed %} is-active{% endif %}"
+         href="{{ url_for('AdminOrders', claimed=1 if not claimed else None, q=q or None) }}">
+        待确认收款 <span>{{ counts.claimed }}</span>
+      </a>
+    </div>
+
+    <form class="admin-search" method="get" action="{{ url_for('AdminOrders') }}">
+      {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+      {% if claimed %}<input type="hidden" name="claimed" value="1">{% endif %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+      <input type="search" name="q" value="{{ q }}" placeholder="搜索订单号 / 邮箱 / QQ">
+      <button class="btn btn-outline btn-sm" type="submit">搜索</button>
+    </form>
+  </div>
+
+  {% if orders %}
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>订单</th>
+          <th>商品</th>
+          <th>金额</th>
+          <th>客户联系方式</th>
+          <th>状态</th>
+          <th>下单时间</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>
+            <a class="mono table-link" href="{{ url_for('AdminOrderDetail', OrderId=o.id) }}">{{ o.order_no }}</a>
+            <span class="table-sub">#{{ o.id }}</span>
+          </td>
+          <td>
+            <span class="table-main">{{ o.product_name }}</span>
+            <span class="table-sub">× {{ o.quantity }} · 单价 {{ o.unit_price_cents | money }}</span>
+          </td>
+          <td class="mono table-strong">{{ o.total_cents | money }}</td>
+          <td>
+            <span class="table-main">{{ o.contact_email }}</span>
+            <span class="table-sub">
+              {% if o.contact_wechat %}QQ {{ o.contact_wechat }}{% endif %}
+              {% if o.contact_wechat and o.contact_phone %} · {% endif %}
+              {% if o.contact_phone %}{{ o.contact_phone }}{% endif %}
+              {% if not o.contact_wechat and not o.contact_phone %}—{% endif %}
+            </span>
+          </td>
+          <td>
+            <span class="status-pill status-pill--{{ status_meta[o.status].tone }}"><span class="status-dot"></span>{{ status_meta[o.status].label }}</span>
+            {% if o.payment_claimed_at and o.status == 'pending' %}<span class="claim-tag">已标记付款</span>{% endif %}
+          </td>
+          <td class="table-sub">{{ o.created_at | dt }}</td>
+          <td><a class="table-action" href="{{ url_for('AdminOrderDetail', OrderId=o.id) }}">详情 →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pages > 1 %}
+  <nav class="admin-pagination" aria-label="分页">
+    {% if page > 1 %}
+    <a href="{{ url_for('AdminOrders', page=page-1, status=status or None, claimed=1 if claimed else None, q=q or None) }}">← 上一页</a>
+    {% else %}<span class="is-disabled">← 上一页</span>{% endif %}
+    <span class="page-info">第 {{ page }} / {{ pages }} 页</span>
+    {% if page < pages %}
+    <a href="{{ url_for('AdminOrders', page=page+1, status=status or None, claimed=1 if claimed else None, q=q or None) }}">下一页 →</a>
+    {% else %}<span class="is-disabled">下一页 →</span>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="admin-empty">
+    <p>没有找到符合条件的订单。</p>
+    {% if q or status or claimed %}<a class="btn btn-outline btn-sm" href="{{ url_for('AdminOrders') }}">清除筛选</a>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,441 @@
+{% extends "Base.html" %}
+
+{% macro product_icon(slug) %}
+  {% if 'google' in slug %}
+    <span class="brand-icon brand-icon--google" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7.6 4.4c-.3.3-.5.8-.5 1.4v12.4c0 .6.2 1.1.5 1.4l.1.1 7-6.9v-.2l-7-6.9-.1.1Z" opacity=".9"/>
+        <path d="m17 15.6-2.3-2.3v-.2l2.3-2.3.1.03 2.7 1.5c.8.4.8 1.2 0 1.6l-2.7 1.6-.1.03Z" opacity=".7"/>
+      </svg>
+    </span>
+  {% else %}
+    <span class="brand-icon brand-icon--apple" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15.6 12.7c0-2.1 1.7-3.1 1.8-3.2-.9-1.4-2.4-1.6-3-1.6-1.3-.1-2.5.8-3.2.8-.6 0-1.7-.8-2.8-.8-1.4 0-2.8.9-3.5 2.2-1.5 2.6-.4 6.6 1.1 8.7.7 1 1.6 2.2 2.7 2.2 1.1 0 1.5-.7 2.8-.7s1.7.7 2.8.7c1.2 0 1.9-1 2.6-2.2.8-1.2 1.2-2.4 1.2-2.4s-2.5-1-2.5-3.7Z"/>
+        <path d="M13.9 6.2c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.7-1 1.7-.9 2.6 1 .1 1.9-.5 2.5-1.2Z"/>
+      </svg>
+    </span>
+  {% endif %}
+{% endmacro %}
+
+{% block head %}
+<script src="{{ url_for('static', filename='Js/HeroCards.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        {{ t('hero.eyebrow') }}
+      </div>
+      <h1>
+        {{ t('hero.title1') }}<br>
+        <span class="hero-subtitle">{{ t('hero.title2') }}</span>
+      </h1>
+      <p class="hero-lead">
+        {{ t('hero.lead') }}
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('OrderPage') }}">
+          {{ t('common.buy_now') }}
+          <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M10.5 4.5 16 10l-5.5 5.5"/></svg>
+        </a>
+        <a class="btn btn-outline btn-lg" href="{{ url_for('Track') }}">{{ t('common.track_my_order') }}</a>
+      </div>
+      {% set PriceList = products | map(attribute='price_cents') | unique | list %}
+      <p class="hero-note">
+        {{ t('hero.note', price=(PriceList[0] | money), **{'from': (t('hero.from_suffix') if PriceList | length > 1 else '')}) }}
+      </p>
+    </div>
+
+    <div class="hero-visual">
+      <div class="stage" id="GiftStage">
+
+        <div class="card-deck" id="CardDeck" data-front="google">
+          <!-- Apple Gift Card -->
+          <div class="gift-card gift-card--apple" aria-hidden="true">
+            <div class="gc-top">
+              <span class="gc-brand"><span class="gc-orb gc-orb--apple">A</span>Apple Gift Card</span>
+              <span class="gc-chip"></span>
+            </div>
+            <div class="gc-label">GIFT CARD</div>
+            <div class="gc-number">
+              <span>&#8226;&#8226;&#8226;&#8226;</span><span>&#8226;&#8226;&#8226;&#8226;</span><span>&#8226;&#8226;&#8226;&#8226;</span><span class="gc-last">C4D1</span>
+            </div>
+            <div class="gc-bottom">
+              <span>3,000 JPY</span>
+              <span class="gc-pill">{{ t('common.region_jp') }}</span>
+            </div>
+          </div>
+
+          <!-- Google Play Gift Card -->
+          <div class="gift-card gift-card--google" aria-hidden="true">
+            <div class="gc-top">
+              <span class="gc-brand"><span class="gc-orb gc-orb--play">&#9654;</span>Google Play</span>
+              <span class="gc-chip"></span>
+            </div>
+            <div class="gc-label">GIFT CARD NUMBER</div>
+            <div class="gc-number">
+              <span>&#8226;&#8226;&#8226;&#8226;</span><span>&#8226;&#8226;&#8226;&#8226;</span><span>&#8226;&#8226;&#8226;&#8226;</span><span class="gc-last">8F2A</span>
+            </div>
+            <div class="gc-bottom">
+              <span>3,000 JPY</span>
+              <span class="gc-pill">{{ t('common.region_jp') }}</span>
+            </div>
+          </div>
+
+          <div class="float-chip float-chip--a">
+            <span class="float-icon float-icon--green">&#10003;</span>
+            <span><strong>{{ t('hero.chip_card') }}</strong><em>{{ t('hero.chip_card_sub') }}</em></span>
+          </div>
+          <div class="float-chip float-chip--b">
+            <span class="float-icon float-icon--blue">&#9678;</span>
+            <span><strong>{{ t('hero.chip_store') }}</strong><em>{{ t('hero.chip_store_sub') }}</em></span>
+          </div>
+
+          <button class="card-toggle" id="CardToggle" type="button"
+                  aria-label="{{ t('hero.card_switch') }}">
+            <span class="sr-only">{{ t('hero.card_switch') }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{{ t('products.kicker') }}</span>
+      <h2>{{ t('products.title') }}</h2>
+      <p>{{ t('products.desc') }}</p>
+    </div>
+
+    <div class="product-grid product-grid--two">
+      {% for p in products %}
+      <article class="product-card theme-{{ p.theme }}">
+        <div class="pc-head">
+          <div class="pc-brand">
+            {{ product_icon(p.slug) }}
+            <div>
+              <h3>{{ display(p.name) }}</h3>
+              <p>{{ display(p.subtitle) }}</p>
+            </div>
+          </div>
+          {% if p.badge %}<span class="badge badge--{{ p.theme }}">{{ display(p.badge) }}</span>{% endif %}
+        </div>
+
+        <div class="pc-price">
+          <span class="pc-amount">{{ p.price_cents | money }}</span>
+          <span class="pc-unit">{{ t('products.per_card', face=display(p.duration)) }}</span>
+        </div>
+
+        <p class="pc-desc">{{ display(p.description) }}</p>
+
+        <ul class="pc-features">
+          {% for feature in p.features %}
+          <li>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+            {{ display(feature) }}
+          </li>
+          {% endfor %}
+        </ul>
+
+        <a class="btn btn-card" href="{{ url_for('OrderPage', product=p.slug) }}">
+          {{ t('products.choose') }}
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M10.5 4.5 16 10l-5.5 5.5"/></svg>
+        </a>
+      </article>
+      {% endfor %}
+    </div>
+
+    <p class="product-note">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 9v4M10 6.6v.2" stroke-linecap="round"/></svg>
+      {{ t('products.note') }}
+    </p>
+  </div>
+</section>
+
+<section class="section section--usage" id="usage">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{{ t('usage.kicker') }}</span>
+      <h2>{{ t('usage.title') }}</h2>
+      <p>{{ t('usage.desc') }}</p>
+    </div>
+
+    <div class="usage-grid">
+      <article class="usage-card usage-card--ai">
+        <div class="usage-head">
+          <span class="usage-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg>
+          </span>
+          <span class="usage-tag">{{ t('usage.ai_tag') }}</span>
+        </div>
+        <h3>{{ t('usage.ai_title') }}</h3>
+        <p>{{ t('usage.ai_desc') }}</p>
+        <ul class="usage-list">
+          <li>{{ t('usage.ai_l1') }}</li>
+          <li>{{ t('usage.ai_l2') }}</li>
+          <li>{{ t('usage.ai_l3') }}</li>
+        </ul>
+      </article>
+
+      <article class="usage-card usage-card--shop">
+        <div class="usage-head">
+          <span class="usage-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 8.2 6 4.5h12l1.2 3.7"/><path d="M4.8 8.2a2.2 2.2 0 0 0 4.4.9 2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0 4.4-.9"/><path d="M6 10.4V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8.6"/></svg>
+          </span>
+          <span class="usage-tag">{{ t('usage.shop_tag') }}</span>
+        </div>
+        <h3>{{ t('usage.shop_title') }}</h3>
+        <p>{{ t('usage.shop_desc') }}</p>
+        <ul class="usage-list">
+          <li>{{ t('usage.shop_l1') }}</li>
+          <li>{{ t('usage.shop_l2') }}</li>
+          <li>{{ t('usage.shop_l3') }}</li>
+        </ul>
+      </article>
+    </div>
+
+    <p class="usage-note">
+      {{ t('usage.note') }}
+      <a href="{{ url_for('Guide') }}">{{ t('usage.guide_link') }}</a>
+    </p>
+  </div>
+</section>
+
+<section class="stat-band-wrap">
+  <div class="container">
+    <div class="stat-band">
+      <div class="stat">
+        <span class="stat-value">1200+</span>
+        <span class="stat-label">{{ t('stats.orders') }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">2h</span>
+        <span class="stat-label">{{ t('stats.hours') }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">{{ t('stats.manual') }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">{{ t('stats.region') }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--process" id="process">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{{ t('process.kicker') }}</span>
+      <h2>{{ t('process.title') }}</h2>
+      <p>{{ t('process.desc') }}</p>
+    </div>
+
+          <div class="process-grid process-grid--five">
+      <div class="process-line" aria-hidden="true"></div>
+      {% set steps = [
+        ('01', t('process.s1_t'), t('process.s1_d'), 'pay'),
+        ('02', t('process.s2_t'), t('process.s2_d'), 'wait'),
+        ('03', t('process.s3_t'), t('process.s3_d'), 'check'),
+        ('04', t('process.s4_t'), t('process.s4_d'), 'shop'),
+        ('05', t('process.s5_t'), t('process.s5_d'), 'mail')
+      ] %}
+      {% for num, title, text, icon in steps %}
+      <div class="process-step">
+        <div class="process-icon process-icon--{{ icon }}">
+          {% if icon == 'form' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.8h7.5L19 8.3V20a1.2 1.2 0 0 1-1.2 1.2H7A1.2 1.2 0 0 1 5.8 20V5A1.2 1.2 0 0 1 7 3.8Z"/><path d="M14 4v5h5M8.8 12.5h6.4M8.8 16h4.2"/></svg>
+          {% elif icon == 'pay' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="6" width="17.6" height="12.5" rx="2.2"/><path d="M3.2 10h17.6M6.8 14.8h3.4"/></svg>
+          {% elif icon == 'wait' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l2.8 1.7"/></svg>
+          {% elif icon == 'check' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/></svg>
+          {% elif icon == 'shop' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.2 5.7 4.8h12.6l1.2 4.4"/><path d="M4.5 9.2a2.3 2.3 0 0 0 4.5.9 2.3 2.3 0 0 0 4.5 0 2.3 2.3 0 0 0 4.5 0 2.3 2.3 0 0 0 4.5-.9"/><path d="M5.6 11.4V19a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1v-7.6"/></svg>
+          {% else %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m4.2 7 7.8 6 7.8-6"/></svg>
+          {% endif %}
+        </div>
+        <span class="process-num">{{ num }}</span>
+        <h3>{{ title }}</h3>
+        <p>{{ text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--compare" id="compare">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">{{ t('compare.kicker') }}</span>
+      <h2>{{ t('compare.title') }}</h2>
+      <p>{{ t('compare.desc') }}</p>
+    </div>
+
+    {% set rows = [
+      ('compare.r1', 'compare.r1a', 'compare.r1b', 'compare.r1c'),
+      ('compare.r2', 'compare.r2a', 'compare.r2b', 'compare.r2c'),
+      ('compare.r3', 'compare.r3a', 'compare.r3b', 'compare.r3c'),
+      ('compare.r4', 'compare.r4a', 'compare.r4b', 'compare.r4c'),
+      ('compare.r5', 'compare.r5a', 'compare.r5b', 'compare.r5c'),
+      ('compare.r6', 'compare.r6a', 'compare.r6b', 'compare.r6c'),
+      ('compare.r7', 'compare.r7a', 'compare.r7b', 'compare.r7c'),
+      ('compare.r8', 'compare.r8a', 'compare.r8b', 'compare.r8c')
+    ] %}
+
+    <div class="compare-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>{{ t('compare.col_item') }}</th>
+            <th>{{ t('compare.col_account') }}</th>
+            <th>{{ t('compare.col_session') }}</th>
+            <th class="is-ours">{{ t('compare.col_card') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <th>{{ t(row[0]) }}</th>
+            <td>{{ t(row[1]) }}</td>
+            <td>{{ t(row[2]) }}</td>
+            <td class="is-ours">
+              {{ t(row[3]) }}
+              {% if loop.index == 1 %}<span class="compare-pill">{{ t('compare.rec') }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="compare-cards">
+      <div class="compare-card">
+        <h4>{{ t('compare.col_account') }}</h4>
+        <dl>
+          <dt>{{ t('compare.r1') }}</dt><dd>{{ t('compare.r1a') }}</dd>
+          <dt>{{ t('compare.r4') }}</dt><dd><span class="compare-bad">{{ t('compare.r4a') }}</span></dd>
+          <dt>{{ t('compare.r6') }}</dt><dd>{{ t('compare.r6a') }}</dd>
+        </dl>
+      </div>
+      <div class="compare-card">
+        <h4>{{ t('compare.col_session') }}</h4>
+        <dl>
+          <dt>{{ t('compare.r2') }}</dt><dd><span class="compare-bad">{{ t('compare.r2b') }}</span></dd>
+          <dt>{{ t('compare.r4') }}</dt><dd>{{ t('compare.r4b') }}</dd>
+          <dt>{{ t('compare.r6') }}</dt><dd>{{ t('compare.r6b') }}</dd>
+        </dl>
+      </div>
+      <div class="compare-card is-ours">
+        <h4>{{ t('compare.col_card') }}<span class="compare-pill">{{ t('compare.rec') }}</span></h4>
+        <dl>
+          <dt>{{ t('compare.r1') }}</dt><dd><span class="compare-good">{{ t('compare.r1c') }}</span></dd>
+          <dt>{{ t('compare.r2') }}</dt><dd><span class="compare-good">{{ t('compare.r2c') }}</span></dd>
+          <dt>{{ t('compare.r7') }}</dt><dd>{{ t('compare.r7c') }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <p class="compare-note">{{ t('compare.note') }}</p>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="container why-grid">
+    <div class="why-copy">
+      <span class="kicker">{{ t('why.kicker') }}</span>
+      <h2>{{ t('why.title') }}</h2>
+      <p>{{ t('why.desc') }}</p>
+      <a class="btn btn-outline" href="{{ url_for('Track') }}">
+        {{ t('why.cta') }}
+        <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M10.5 4.5 16 10l-5.5 5.5"/></svg>
+      </a>
+    </div>
+
+    {% set feats = [
+      ('shield', 'why.f1_t', 'why.f1_d'),
+      ('radar', 'why.f2_t', 'why.f2_d'),
+      ('lock', 'why.f3_t', 'why.f3_d'),
+      ('life', 'why.f4_t', 'why.f4_d')
+    ] %}
+    <div class="feature-grid">
+      {% for icon, title, desc in feats %}
+      <article class="feature-card">
+        <span class="feature-icon feature-icon--{{ icon }}">
+          {% if icon == 'shield' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.4 7 9.4 4.1-2 7-5.1 7-9.4V6l-7-2.8Z"/><path d="m8.8 12 2.2 2.2 4.2-4.6"/></svg>
+          {% elif icon == 'radar' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+          {% elif icon == 'lock' %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.8" y="10.2" width="14.4" height="9.6" rx="2"/><path d="M8.2 10.2V7.8a3.8 3.8 0 0 1 7.6 0v2.4M12 14v2.2"/></svg>
+          {% else %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="3.4"/><path d="m5.9 5.9 3.6 3.6M14.5 14.5l3.6 3.6M18.1 5.9l-3.6 3.6M9.5 14.5l-3.6 3.6"/></svg>
+          {% endif %}
+        </span>
+        <h3>{{ t(title) }}</h3>
+        <p>{{ t(desc) }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="container faq-layout">
+    <div class="faq-copy">
+      <span class="kicker">{{ t('faq.kicker') }}</span>
+      <h2>{{ t('faq.title') }}</h2>
+      <p>
+        {{ t('faq.more') }} <a href="{{ url_for('Guide') }}">{{ t('common.guide') }}</a>{{ t('faq.more2') }}
+        <strong>{{ site.contact_qq_group }}</strong>{{ t('faq.more3') }} {{ site.contact_qq_group_password }}{{ ').' if lang == 'en' else '）。' }}
+      </p>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('OrderPage') }}">{{ t('faq.start') }}</a>
+    </div>
+
+    <div class="faq-list">
+      {% set faqs = [
+        ('faq.q1', 'faq.a1'), ('faq.q2', 'faq.a2'), ('faq.q3', 'faq.a3'),
+        ('faq.q4', 'faq.a4'), ('faq.q5', 'faq.a5'), ('faq.q6', 'faq.a6'),
+        ('faq.q7', 'faq.a7')
+      ] %}
+      {% for q, a in faqs %}
+      <details class="faq-item" {% if loop.first %}open{% endif %}>
+        <summary>
+          <span>{{ t(q) }}</span>
+          <span class="faq-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="faq-answer"><p>{{ t(a) }}</p></div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--cta">
+  <div class="container">
+    <div class="cta-panel">
+      <div class="cta-copy">
+        <span class="kicker">{{ t('cta.kicker') }}</span>
+        <h2>{{ t('cta.title') }}</h2>
+        <p>{{ t('cta.desc') }}</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('OrderPage') }}">
+          {{ t('common.buy_now') }}
+          <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M10.5 4.5 16 10l-5.5 5.5"/></svg>
+        </a>
+        <a class="btn btn-outline btn-lg" href="{{ url_for('Track') }}">{{ t('common.track_order') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

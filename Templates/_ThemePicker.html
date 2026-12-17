@@ -1,0 +1,6 @@
+{% set english = request.endpoint != 'AdminLogin' and not (request.endpoint or '').startswith('Admin') and lang == 'en' %}
+<select class="theme-picker" data-theme-picker aria-label="{{ 'Appearance' if english else '外观模式' }}">
+  <option value="system">{{ 'System' if english else '跟随系统' }}</option>
+  <option value="light">{{ 'Light' if english else '浅色' }}</option>
+  <option value="dark">{{ 'Dark' if english else '深色' }}</option>
+</select>

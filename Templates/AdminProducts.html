@@ -1,0 +1,71 @@
+{% extends "AdminBase.html" %}
+
+{% block title %}商品 · 管理后台{% endblock %}
+{% block page_title %}商品{% endblock %}
+{% block page_sub %}调整售价、徽标与上架状态，保存后立即在前台生效{% endblock %}
+
+{% block content %}
+<div class="admin-products">
+  {% for p in products %}
+  <form class="admin-panel product-editor" method="post" action="{{ url_for('AdminProductUpdate', ProductId=p.id) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="product-editor-head">
+      <div>
+        <h2>{{ p.name }}</h2>
+        <p class="product-slug mono">{{ p.slug }}</p>
+      </div>
+      <div class="product-editor-state">
+        {% if p.active %}
+        <span class="status-pill status-pill--green"><span class="status-dot"></span>已上架</span>
+        {% else %}
+        <span class="status-pill status-pill--red"><span class="status-dot"></span>已下架</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="product-editor-grid">
+      <div class="field">
+        <label for="name-{{ p.id }}">商品名称</label>
+        <input type="text" id="name-{{ p.id }}" name="name" value="{{ p.name }}" maxlength="80" required>
+      </div>
+      <div class="field">
+        <label for="subtitle-{{ p.id }}">副标题</label>
+        <input type="text" id="subtitle-{{ p.id }}" name="subtitle" value="{{ p.subtitle }}" maxlength="120">
+      </div>
+      <div class="field">
+        <label for="price-{{ p.id }}">售价（元）</label>
+        <input type="number" id="price-{{ p.id }}" name="price" value="{{ '%.2f' | format(p.price_cents / 100) }}" min="0" step="0.01" required>
+      </div>
+      <div class="field">
+        <label for="badge-{{ p.id }}">徽标</label>
+        <input type="text" id="badge-{{ p.id }}" name="badge" value="{{ p.badge }}" maxlength="12" placeholder="如：热销 / 推荐">
+      </div>
+      <div class="field">
+        <label for="sort-{{ p.id }}">排序权重</label>
+        <input type="number" id="sort-{{ p.id }}" name="sort" value="{{ p.sort }}" step="1">
+      </div>
+      <div class="field field--check">
+        <label class="check-row">
+          <input type="checkbox" name="active" {% if p.active %}checked{% endif %}>
+          <span>在前台展示并允许下单</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="product-editor-foot">
+      <span class="field-hint">前台售价将显示为 {{ p.price_cents | money }}</span>
+      <button class="btn btn-primary btn-sm" type="submit">保存商品</button>
+    </div>
+  </form>
+  {% endfor %}
+</div>
+
+<div class="admin-panel admin-note-panel">
+  <h2>说明</h2>
+  <ul class="admin-notes-list">
+    <li>下架商品不会影响已提交的订单，客户仍可凭订单号查询历史订单。</li>
+    <li>价格修改只影响新订单，已有订单按提交时的价格快照结算。</li>
+    <li>如需修改商品描述与卖点列表，可编辑 <span class="mono">config.py</span> 中的 <span class="mono">PRODUCT_SEED</span> 后重建数据库，或直接修改数据库记录。</li>
+  </ul>
+</div>
+{% endblock %}
