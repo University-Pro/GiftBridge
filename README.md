@@ -200,8 +200,8 @@ Static/Img/WechatPayQr.png
 默认显示群号 `1097692798`、加群密码「互联网大楼」，可在 `.env` 修改：
 
 ```ini
-CONTACT_QQ_GROUP=1097692798
-CONTACT_QQ_GROUP_PASSWORD=互联网大楼
+CONTACT_QQ_GROUP=xxx
+CONTACT_QQ_GROUP_PASSWORD=xxx
 ```
 
 展示位置：页脚、下单成功页、订单查询页、使用教程页、服务条款 / 隐私政策、邮件页脚。
